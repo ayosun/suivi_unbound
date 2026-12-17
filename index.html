@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nuzlocke · Pokémon Unbound</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>Nuzlocke <span class="muted">· Pokémon Unbound</span></h1>
+        <p class="sub">Suivi des rencontres, statuts et level caps</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="btn-export">Exporter</button>
+        <label class="btn" for="file-import">Importer</label>
+        <input type="file" id="file-import" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Stats -->
+    <section class="stats" id="stats"></section>
+
+    <div class="layout">
+      <!-- Colonne principale -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Rencontres</h2>
+          <button class="btn btn-primary" id="btn-add">+ Ajouter</button>
+        </div>
+
+        <div class="filters">
+          <input type="search" id="f-search" placeholder="Rechercher un lieu ou un Pokémon…" />
+          <select id="f-statut"><option value="">Tous les statuts</option></select>
+          <select id="f-obt"><option value="">Toutes les obtentions</option></select>
+          <label class="check"><input type="checkbox" id="f-shiny" /> Shiny</label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="enc">
+            <thead>
+              <tr>
+                <th data-sort="lieu">Lieu</th>
+                <th data-sort="pokemon">Pokémon</th>
+                <th data-sort="shiny">Shiny</th>
+                <th data-sort="obtention">Obtention</th>
+                <th data-sort="statut">Statut</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="empty" id="empty" hidden>Aucune rencontre ne correspond.</p>
+        </div>
+      </section>
+
+      <!-- Colonne latérale -->
+      <aside class="side">
+        <section class="panel">
+          <h2>Tirage</h2>
+          <p class="muted small">Nombre aléatoire entre 1 et N.</p>
+          <div class="draw">
+            <input type="number" id="draw-n" min="1" value="3" />
+            <button class="btn" id="btn-draw">Tirer</button>
+            <output id="draw-out">–</output>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Level caps</h2>
+          <p class="muted small">Coche les arènes battues : le cap actuel se met en avant.</p>
+          <ol class="caps" id="caps"></ol>
+        </section>
+
+        <section class="panel">
+          <h2>Liens utiles</h2>
+          <ul class="links">
+            <li><a href="https://ydarissep.github.io/Unbound-Pokedex/" target="_blank" rel="noopener">Pokédex Unbound</a></li>
+            <li><a href="https://unboundwiki.com/gyms/" target="_blank" rel="noopener">Arènes (Unbound Wiki)</a></li>
+            <li><a href="https://unboundwiki.com/walkthrough/" target="_blank" rel="noopener">Soluce (Unbound Wiki)</a></li>
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h2>Données</h2>
+          <p class="muted small">Tout est enregistré dans ton navigateur. Exporte régulièrement pour garder une sauvegarde.</p>
+          <div class="stack">
+            <button class="btn" id="btn-csv">Exporter en CSV (Excel)</button>
+            <button class="btn btn-ghost" id="btn-reset">Réinitialiser</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Formulaire -->
+  <dialog id="dlg">
+    <form method="dialog" id="form">
+      <h3 id="dlg-title">Nouvelle rencontre</h3>
+      <label>Lieu
+        <input name="lieu" list="dl-lieux" required autocomplete="off" />
+      </label>
+      <label>Pokémon
+        <div class="poke-input">
+          <img id="dlg-sprite" alt="" />
+          <input name="pokemon" list="dl-pokemon" required autocomplete="off" />
+        </div>
+      </label>
+      <div class="row2">
+        <label>Obtention
+          <select name="obtention"></select>
+        </label>
+        <label>Statut
+          <select name="statut"></select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" name="shiny" /> Shiny ✨</label>
+      <p class="warn" id="dlg-warn" hidden></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn btn-ghost" id="btn-delete" hidden>Supprimer</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="btn-cancel">Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="dl-lieux"></datalist>
+  <datalist id="dl-pokemon"></datalist>
+
+  <script src="pokedex-fr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
