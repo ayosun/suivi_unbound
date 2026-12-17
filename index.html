@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Nuzlocke · Pokémon Unbound</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <header class="top">
@@ -22,6 +22,7 @@
   </header>
 
   <main class="wrap">
+    <p class="alert" id="alert-data" hidden>⚠ Le fichier <code>pokedex-fr.js</code> n'est pas à jour : les évolutions et les formes régionales sont désactivées. Remplace-le sur GitHub par celui du dernier zip.</p>
     <!-- Stats -->
     <section class="stats" id="stats"></section>
 
@@ -116,9 +117,18 @@
           <input name="pokemon" list="dl-pokemon" required autocomplete="off" />
         </div>
       </label>
-      <label id="forme-wrap" hidden>Forme régionale
-        <select name="forme"></select>
-      </label>
+      <div class="row2">
+        <label id="sexe-wrap">Sexe
+          <select name="sexe">
+            <option value="">Non précisé</option>
+            <option value="M">♂ Mâle</option>
+            <option value="F">♀ Femelle</option>
+          </select>
+        </label>
+        <label id="forme-wrap" hidden>Forme régionale
+          <select name="forme"></select>
+        </label>
+      </div>
       <div class="row2">
         <label>Obtention
           <select name="obtention"></select>
@@ -152,7 +162,7 @@
   <datalist id="dl-lieux"></datalist>
   <datalist id="dl-pokemon"></datalist>
 
-  <script src="pokedex-fr.js"></script>
-  <script src="app.js"></script>
+  <script src="pokedex-fr.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

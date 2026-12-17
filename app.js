@@ -61,7 +61,7 @@ const DEFAULT_ENCOUNTERS = [
   ["Base Ombre", "Terhal", false, 6, "Vivant"],
   ["Route 5", "Gruikui", false, 4, "Vivant"],
 ].map(([lieu, pokemon, shiny, obtention, statut, forme = "", historique = []]) => ({
-  id: uid(), lieu, pokemon, shiny, obtention, statut, forme, historique,
+  id: uid(), lieu, pokemon, shiny, obtention, statut, forme, historique, sexe: "",
 }));
 
 /* ---------- Utilitaires ---------- */
@@ -85,6 +85,9 @@ for (const [name, id] of Object.entries(window.POKEDEX_FR || {})) {
 }
 const EVOLUTIONS = window.EVOLUTIONS || {};
 const FORMES = window.FORMES || {};
+const SEXE_DIFF = window.SEXE_DIFF || {};
+const SEXE_UNIQUE = window.SEXE_UNIQUE || {};
+const SEXE_SYMBOLE = { M: "♂", F: "♀" };
 
 // Distance d'édition pour tolérer une faute de frappe (ex. "Granipiot" -> "Grainipiot")
 function lev(a, b) {
@@ -118,23 +121,47 @@ function formesDispo(name) {
   return id && FORMES[id] ? Object.keys(FORMES[id]) : [];
 }
 
-function spriteUrl(name, shiny, forme) {
+function spriteUrl(name, shiny, forme, sexe) {
   const id = dexId(name);
   if (!id) return "";
-  const num = (forme && FORMES[id] && FORMES[id][forme]) || id;
-  const base = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
-  return base + (shiny ? "shiny/" : "") + num + ".png";
+  const base = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" + (shiny ? "shiny/" : "");
+  if (forme && FORMES[id] && FORMES[id][forme]) return base + FORMES[id][forme] + ".png";
+  if (sexe === "F" && SEXE_DIFF[id]) {
+    // 1 = la femelle a juste un sprite différent ; sinon c'est une forme à part (ex. Mistigrix ♀)
+    return SEXE_DIFF[id] === 1 ? base + "female/" + id + ".png" : base + SEXE_DIFF[id] + ".png";
+  }
+  return base + id + ".png";
 }
+
+// Si le sprite femelle n'existe pas, on retombe sur le sprite normal
+window.spriteFallback = (img) => {
+  if (img.src.includes("/female/")) img.src = img.src.replace("/female/", "/");
+  else img.classList.add("missing");
+};
+
+const sexeTag = (sexe) =>
+  SEXE_SYMBOLE[sexe] ? ` <span class="sexe sexe-${sexe}">${SEXE_SYMBOLE[sexe]}</span>` : "";
 
 const nomComplet = (name, forme) => (forme && FORMES_LABEL[forme] ? `${name} ${FORMES_LABEL[forme]}` : name);
 
 function evolutionsDe(x) {
   const id = dexId(x.pokemon);
-  return id ? (EVOLUTIONS[id] || []).map((to) => {
+  if (!id) return [];
+  const out = [];
+  for (const to of EVOLUTIONS[id] || []) {
     // On garde la forme régionale si l'évolution l'a aussi (Sabelette d'Alola -> Sablaireau d'Alola)
     const forme = x.forme && FORMES[to] && FORMES[to][x.forme] ? x.forme : "";
-    return { id: to, nom: NOM[to], forme };
-  }) : [];
+    const unique = SEXE_UNIQUE[to]; // ex. Gallame = mâle seulement, Momartik = femelle seulement
+    if (x.sexe && (unique === "M" || unique === "F") && unique !== x.sexe) continue;
+    if (SEXE_DIFF[to] && !forme && !unique && !x.sexe) {
+      // Le sexe change l'évolution (ex. Hélionceau -> Némélios ♂ ou ♀) : on propose les deux
+      out.push({ id: to, nom: NOM[to], forme, sexe: "M" }, { id: to, nom: NOM[to], forme, sexe: "F" });
+    } else {
+      const sexe = unique === "M" || unique === "F" ? unique : unique === "N" ? "" : x.sexe;
+      out.push({ id: to, nom: NOM[to], forme, sexe });
+    }
+  }
+  return out;
 }
 
 const esc = (s) =>
@@ -171,6 +198,7 @@ function sanitize(s) {
       statut: STATUTS.includes(e.statut) ? e.statut : "Vivant",
       forme: e.forme in FORMES_LABEL ? e.forme : "",
       historique: Array.isArray(e.historique) ? e.historique.map(String) : [],
+      sexe: e.sexe === "M" || e.sexe === "F" ? e.sexe : "",
     })),
     caps: Array.isArray(s.caps) && s.caps.length ? s.caps.map(Number) : DEFAULT_CAPS,
     capsDone: Number(s.capsDone) || 0,
@@ -242,7 +270,7 @@ function renderRows() {
   $("#empty").hidden = list.length > 0;
   $("#rows").innerHTML = list
     .map((x) => {
-      const src = spriteUrl(x.pokemon, x.shiny, x.forme);
+      const src = spriteUrl(x.pokemon, x.shiny, x.forme, x.sexe);
       const canEvolve = x.statut === "Vivant" && evolutionsDe(x).length > 0;
       const origine = x.historique.length
         ? `<span class="pk-from">évolué de ${esc(x.historique.join(" → "))}</span>`
@@ -251,8 +279,8 @@ function renderRows() {
       <tr class="${x.statut === "KO" ? "is-ko" : ""}" data-id="${x.id}">
         <td>${esc(x.lieu)}</td>
         <td><div class="pk">
-          <img ${src ? `src="${src}"` : 'class="missing"'} alt="" loading="lazy" onerror="this.classList.add('missing')" />
-          <span><span class="pk-name">${esc(nomComplet(x.pokemon, x.forme))}</span>${origine}</span>
+          <img ${src ? `src="${src}"` : 'class="missing"'} alt="" loading="lazy" onerror="spriteFallback(this)" />
+          <span><span class="pk-name">${esc(nomComplet(x.pokemon, x.forme))}${sexeTag(x.sexe)}</span>${origine}</span>
         </div></td>
         <td>${x.shiny ? '<span class="shiny-yes">✨ Oui</span>' : '<span class="shiny-no">Non</span>'}</td>
         <td>${obtBadge(x.obtention)}</td>
@@ -330,6 +358,9 @@ function updateFormeSelect(keep) {
     dispo.map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("");
   f.forme.value = dispo.includes(current) ? current : "";
   $("#forme-wrap").hidden = dispo.length === 0;
+  // Pas de choix de sexe pour les Pokémon asexués (Magnéti, Porygon…)
+  const id = dexId(f.pokemon.value);
+  $("#sexe-wrap").hidden = !!id && SEXE_UNIQUE[id] === "N";
 }
 
 function openForm(id) {
@@ -342,6 +373,7 @@ function openForm(id) {
   f.shiny.checked = x ? x.shiny : false;
   f.obtention.value = x ? x.obtention : 1;
   f.statut.value = x ? x.statut : "Vivant";
+  f.sexe.value = x ? x.sexe : "";
   updateFormeSelect(x ? x.forme : "");
   $("#btn-delete").hidden = !x;
   const prev = x && x.historique.length ? x.historique[x.historique.length - 1] : null;
@@ -354,7 +386,7 @@ function openForm(id) {
 
 function updatePreview() {
   const f = $("#form");
-  const src = spriteUrl(f.pokemon.value, f.shiny.checked, f.forme.value);
+  const src = spriteUrl(f.pokemon.value, f.shiny.checked, f.forme.value, f.sexe.value);
   const img = $("#dlg-sprite");
   if (src) img.src = src;
   else img.removeAttribute("src");
@@ -381,6 +413,7 @@ $("#form").addEventListener("submit", (ev) => {
     obtention: Number(f.obtention.value),
     statut: f.statut.value,
     forme: f.forme.value,
+    sexe: $("#sexe-wrap").hidden ? "" : f.sexe.value,
   };
   if (!data.lieu || !data.pokemon) return;
   if (editingId) {
@@ -426,8 +459,8 @@ function openEvolve(id) {
   $("#evo-list").innerHTML = options
     .map(
       (o, i) => `<button type="button" class="evo-choice" data-i="${i}">
-        <img src="${spriteUrl(o.nom, x.shiny, o.forme)}" alt="" onerror="this.style.visibility='hidden'" />
-        <span>${esc(nomComplet(o.nom, o.forme))}</span>
+        <img src="${spriteUrl(o.nom, x.shiny, o.forme, o.sexe)}" alt="" onerror="spriteFallback(this)" />
+        <span>${esc(nomComplet(o.nom, o.forme))}${sexeTag(o.sexe)}</span>
       </button>`
     )
     .join("");
@@ -443,6 +476,7 @@ $("#evo-list").addEventListener("click", (ev) => {
   x.historique.push(x.pokemon);
   x.pokemon = o.nom;
   x.forme = o.forme;
+  x.sexe = o.sexe;
   save();
   render();
   $("#dlg-evo").close();
@@ -535,10 +569,11 @@ $("#file-import").addEventListener("change", async (ev) => {
 });
 
 $("#btn-csv").addEventListener("click", () => {
-  const rows = [["Lieu", "Pokémon", "Shiny", "Obtention", "Statut", "Évolué de"]].concat(
+  const rows = [["Lieu", "Pokémon", "Sexe", "Shiny", "Obtention", "Statut", "Évolué de"]].concat(
     state.encounters.map((x) => [
       x.lieu,
       nomComplet(x.pokemon, x.forme),
+      { M: "Mâle", F: "Femelle" }[x.sexe] || "",
       x.shiny ? "Oui" : "Non",
       x.obtention,
       x.statut,
@@ -558,5 +593,6 @@ $("#btn-reset").addEventListener("click", () => {
 });
 
 /* ---------- Démarrage ---------- */
+$("#alert-data").hidden = !!(window.EVOLUTIONS && window.FORMES && window.SEXE_DIFF);
 fillSelects();
 render();

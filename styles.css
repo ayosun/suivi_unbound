@@ -172,3 +172,8 @@ dialog::backdrop { background: rgba(0,0,0,.35); }
   .enc th:nth-child(4), .enc td:nth-child(4) { display: none; }
   .enc td, .enc th { padding: 6px; }
 }
+
+.alert { margin: 20px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+.sexe { font-weight: 700; }
+.sexe-M { color: #2f6fd6; }
+.sexe-F { color: #d6457a; }
