@@ -14,27 +14,55 @@ const OBTENTIONS = {
   8: "Boss",
 };
 
+// Couleurs reprises de la mise en forme conditionnelle de l'Excel : [fond, texte]
+const OBT_COULEURS = {
+  1: ["#00B050", "#ffffff"],
+  2: ["#FF0000", "#ffffff"],
+  3: ["#0070C0", "#ffffff"],
+  4: ["#FFC000", "#1d1d1b"],
+  5: ["#9966CC", "#ffffff"],
+  6: ["#00B0F0", "#1d1d1b"],
+  7: ["#000000", "#ffffff"],
+  8: ["#808080", "#ffffff"],
+};
+
+const obtBadge = (k) => {
+  const [bg, fg] = OBT_COULEURS[k] || ["#ccc", "#000"];
+  return `<span class="obt-pill" style="background:${bg};color:${fg}">${k} – ${esc(OBTENTIONS[k])}</span>`;
+};
+
 const STATUTS = ["Vivant", "KO"];
+
+// Formes régionales : clé -> suffixe affiché après le nom
+const FORMES_LABEL = {
+  alola: "d'Alola",
+  galar: "de Galar",
+  hisui: "de Hisui",
+  paldea: "de Paldea",
+};
 
 const DEFAULT_CAPS = [20, 26, 32, 36, 40, 45, 52, 57, 61, 75];
 
 // Données importées du fichier Excel
+// [lieu, pokémon, shiny, obtention, statut, forme, évolué depuis]
 const DEFAULT_ENCOUNTERS = [
   ["Grotte Stalactite", "Lippouti", false, 1, "KO"],
   ["Route 1", "Stalgamin", false, 1, "KO"],
   ["Route 3", "Ptitard", false, 1, "KO"],
   ["Dresco", "Couaneton", false, 4, "KO"],
   ["Route 5", "Chacripan", false, 2, "KO"],
-  ["Boissombre", "Granipiot", false, 1, "Vivant"],
+  ["Boissombre", "Grainipiot", false, 1, "Vivant"],
   ["Paradis Floral", "Flabébé", false, 1, "Vivant"],
   ["Route 2", "Riolu", false, 1, "Vivant"],
   ["Route 4", "Hoothoot", false, 1, "Vivant"],
-  ["Volcan Cendré", "Racaillou", false, 1, "Vivant"],
-  ["Grotte Stalactite", "Sabelette", false, 3, "Vivant"],
+  ["Volcan Cendré", "Gravalanch", false, 1, "Vivant", "", ["Racaillou"]],
+  ["Grotte Stalactite", "Sabelette", false, 3, "Vivant", "alola"],
   ["Bélenbourg", "Rapion", false, 4, "Vivant"],
   ["Base Ombre", "Terhal", false, 6, "Vivant"],
   ["Route 5", "Gruikui", false, 4, "Vivant"],
-].map(([lieu, pokemon, shiny, obtention, statut]) => ({ id: uid(), lieu, pokemon, shiny, obtention, statut }));
+].map(([lieu, pokemon, shiny, obtention, statut, forme = "", historique = []]) => ({
+  id: uid(), lieu, pokemon, shiny, obtention, statut, forme, historique,
+}));
 
 /* ---------- Utilitaires ---------- */
 
@@ -49,8 +77,14 @@ const norm = (s) =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 
-const DEX = {};
-for (const [name, id] of Object.entries(window.POKEDEX_FR || {})) DEX[norm(name)] = id;
+const DEX = {}; // nom normalisé -> numéro
+const NOM = {}; // numéro -> nom français
+for (const [name, id] of Object.entries(window.POKEDEX_FR || {})) {
+  DEX[norm(name)] = id;
+  NOM[id] = name;
+}
+const EVOLUTIONS = window.EVOLUTIONS || {};
+const FORMES = window.FORMES || {};
 
 // Distance d'édition pour tolérer une faute de frappe (ex. "Granipiot" -> "Grainipiot")
 function lev(a, b) {
@@ -78,11 +112,29 @@ function dexId(name) {
   return (fuzzyCache[n] = best);
 }
 
-function spriteUrl(name, shiny) {
+// Formes régionales disponibles pour un nom (ex. Sabelette -> ["alola"])
+function formesDispo(name) {
+  const id = dexId(name);
+  return id && FORMES[id] ? Object.keys(FORMES[id]) : [];
+}
+
+function spriteUrl(name, shiny, forme) {
   const id = dexId(name);
   if (!id) return "";
+  const num = (forme && FORMES[id] && FORMES[id][forme]) || id;
   const base = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
-  return base + (shiny ? "shiny/" : "") + id + ".png";
+  return base + (shiny ? "shiny/" : "") + num + ".png";
+}
+
+const nomComplet = (name, forme) => (forme && FORMES_LABEL[forme] ? `${name} ${FORMES_LABEL[forme]}` : name);
+
+function evolutionsDe(x) {
+  const id = dexId(x.pokemon);
+  return id ? (EVOLUTIONS[id] || []).map((to) => {
+    // On garde la forme régionale si l'évolution l'a aussi (Sabelette d'Alola -> Sablaireau d'Alola)
+    const forme = x.forme && FORMES[to] && FORMES[to][x.forme] ? x.forme : "";
+    return { id: to, nom: NOM[to], forme };
+  }) : [];
 }
 
 const esc = (s) =>
@@ -95,14 +147,12 @@ const $ = (sel) => document.querySelector(sel);
 let state = load();
 let sort = { key: null, dir: "asc" };
 let editingId = null;
+let evolvingId = null;
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const s = JSON.parse(raw);
-      return sanitize(s);
-    }
+    if (raw) return sanitize(JSON.parse(raw));
   } catch (e) {
     console.warn("Lecture impossible, données par défaut", e);
   }
@@ -119,6 +169,8 @@ function sanitize(s) {
       shiny: !!e.shiny,
       obtention: Number(e.obtention) in OBTENTIONS ? Number(e.obtention) : 1,
       statut: STATUTS.includes(e.statut) ? e.statut : "Vivant",
+      forme: e.forme in FORMES_LABEL ? e.forme : "",
+      historique: Array.isArray(e.historique) ? e.historique.map(String) : [],
     })),
     caps: Array.isArray(s.caps) && s.caps.length ? s.caps.map(Number) : DEFAULT_CAPS,
     capsDone: Number(s.capsDone) || 0,
@@ -140,6 +192,7 @@ function render() {
   renderStats();
   renderRows();
   renderCaps();
+  renderLegend();
   renderDatalists();
 }
 
@@ -164,7 +217,10 @@ function filtered() {
   const sh = $("#f-shiny").checked;
   let list = state.encounters.filter(
     (x) =>
-      (!q || norm(x.lieu).includes(q) || norm(x.pokemon).includes(q)) &&
+      (!q ||
+        norm(x.lieu).includes(q) ||
+        norm(nomComplet(x.pokemon, x.forme)).includes(q) ||
+        x.historique.some((h) => norm(h).includes(q))) &&
       (!st || x.statut === st) &&
       (!ob || String(x.obtention) === ob) &&
       (!sh || x.shiny)
@@ -186,18 +242,25 @@ function renderRows() {
   $("#empty").hidden = list.length > 0;
   $("#rows").innerHTML = list
     .map((x) => {
-      const src = spriteUrl(x.pokemon, x.shiny);
+      const src = spriteUrl(x.pokemon, x.shiny, x.forme);
+      const canEvolve = x.statut === "Vivant" && evolutionsDe(x).length > 0;
+      const origine = x.historique.length
+        ? `<span class="pk-from">évolué de ${esc(x.historique.join(" → "))}</span>`
+        : "";
       return `
       <tr class="${x.statut === "KO" ? "is-ko" : ""}" data-id="${x.id}">
         <td>${esc(x.lieu)}</td>
         <td><div class="pk">
           <img ${src ? `src="${src}"` : 'class="missing"'} alt="" loading="lazy" onerror="this.classList.add('missing')" />
-          <span class="pk-name">${esc(x.pokemon)}</span>
+          <span><span class="pk-name">${esc(nomComplet(x.pokemon, x.forme))}</span>${origine}</span>
         </div></td>
         <td>${x.shiny ? '<span class="shiny-yes">✨ Oui</span>' : '<span class="shiny-no">Non</span>'}</td>
-        <td class="obt">${x.obtention} – ${esc(OBTENTIONS[x.obtention])}</td>
+        <td>${obtBadge(x.obtention)}</td>
         <td><button class="badge st-${x.statut.toLowerCase()}" data-toggle title="Cliquer pour changer">${x.statut}</button></td>
-        <td><button class="row-edit" data-edit title="Modifier">✎</button></td>
+        <td class="actions">
+          ${canEvolve ? '<button class="row-edit evo" data-evolve title="Faire évoluer">⬆</button>' : ""}
+          <button class="row-edit" data-edit title="Modifier">✎</button>
+        </td>
       </tr>`;
     })
     .join("");
@@ -206,6 +269,26 @@ function renderRows() {
     th.dataset.dir = th.dataset.sort === sort.key ? sort.dir : "";
   });
 }
+
+function renderLegend() {
+  const actif = $("#f-obt").value;
+  $("#legend").innerHTML = Object.keys(OBTENTIONS)
+    .map((k) => {
+      const n = state.encounters.filter((x) => String(x.obtention) === k).length;
+      return `<li><button type="button" class="legend-item ${actif === k ? "active" : ""}" data-obt="${k}">
+        ${obtBadge(k)}<span class="legend-n">${n}</span></button></li>`;
+    })
+    .join("");
+}
+
+$("#legend").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-obt]");
+  if (!b) return;
+  // Clic = filtrer sur ce mode d'obtention ; re-clic = enlever le filtre
+  $("#f-obt").value = $("#f-obt").value === b.dataset.obt ? "" : b.dataset.obt;
+  renderRows();
+  renderLegend();
+});
 
 function renderCaps() {
   $("#caps").innerHTML = state.caps
@@ -238,6 +321,17 @@ function fillSelects() {
 
 /* ---------- Formulaire ---------- */
 
+function updateFormeSelect(keep) {
+  const f = $("#form");
+  const dispo = formesDispo(f.pokemon.value);
+  const current = keep ?? f.forme.value;
+  f.forme.innerHTML =
+    '<option value="">Normale</option>' +
+    dispo.map((k) => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("");
+  f.forme.value = dispo.includes(current) ? current : "";
+  $("#forme-wrap").hidden = dispo.length === 0;
+}
+
 function openForm(id) {
   editingId = id || null;
   const f = $("#form");
@@ -248,7 +342,11 @@ function openForm(id) {
   f.shiny.checked = x ? x.shiny : false;
   f.obtention.value = x ? x.obtention : 1;
   f.statut.value = x ? x.statut : "Vivant";
+  updateFormeSelect(x ? x.forme : "");
   $("#btn-delete").hidden = !x;
+  const prev = x && x.historique.length ? x.historique[x.historique.length - 1] : null;
+  $("#btn-devolve").hidden = !prev;
+  if (prev) $("#btn-devolve").textContent = `↩ Revenir à ${prev}`;
   updatePreview();
   $("#dlg").showModal();
   (x ? f.pokemon : f.lieu).focus();
@@ -256,7 +354,7 @@ function openForm(id) {
 
 function updatePreview() {
   const f = $("#form");
-  const src = spriteUrl(f.pokemon.value, f.shiny.checked);
+  const src = spriteUrl(f.pokemon.value, f.shiny.checked, f.forme.value);
   const img = $("#dlg-sprite");
   if (src) img.src = src;
   else img.removeAttribute("src");
@@ -268,7 +366,10 @@ function updatePreview() {
   warn.textContent = dup ? "⚠ Tu as déjà une rencontre sur ce lieu." : "";
 }
 
-$("#form").addEventListener("input", updatePreview);
+$("#form").addEventListener("input", (ev) => {
+  if (ev.target.name === "pokemon") updateFormeSelect();
+  updatePreview();
+});
 
 $("#form").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -279,12 +380,13 @@ $("#form").addEventListener("submit", (ev) => {
     shiny: f.shiny.checked,
     obtention: Number(f.obtention.value),
     statut: f.statut.value,
+    forme: f.forme.value,
   };
   if (!data.lieu || !data.pokemon) return;
   if (editingId) {
     Object.assign(state.encounters.find((e) => e.id === editingId), data);
   } else {
-    state.encounters.push({ id: uid(), ...data });
+    state.encounters.push({ id: uid(), historique: [], ...data });
   }
   save();
   render();
@@ -302,6 +404,52 @@ $("#btn-delete").addEventListener("click", () => {
   $("#dlg").close();
 });
 
+// Annuler la dernière évolution (en cas d'erreur)
+$("#btn-devolve").addEventListener("click", () => {
+  const x = state.encounters.find((e) => e.id === editingId);
+  if (!x || !x.historique.length) return;
+  x.pokemon = x.historique.pop();
+  if (x.forme && !formesDispo(x.pokemon).includes(x.forme)) x.forme = "";
+  save();
+  render();
+  $("#dlg").close();
+});
+
+/* ---------- Évolution ---------- */
+
+function openEvolve(id) {
+  const x = state.encounters.find((e) => e.id === id);
+  const options = evolutionsDe(x);
+  if (!options.length) return;
+  evolvingId = id;
+  $("#evo-title").textContent = `Faire évoluer ${nomComplet(x.pokemon, x.forme)}`;
+  $("#evo-list").innerHTML = options
+    .map(
+      (o, i) => `<button type="button" class="evo-choice" data-i="${i}">
+        <img src="${spriteUrl(o.nom, x.shiny, o.forme)}" alt="" onerror="this.style.visibility='hidden'" />
+        <span>${esc(nomComplet(o.nom, o.forme))}</span>
+      </button>`
+    )
+    .join("");
+  $("#evo-list").dataset.options = JSON.stringify(options);
+  $("#dlg-evo").showModal();
+}
+
+$("#evo-list").addEventListener("click", (ev) => {
+  const btn = ev.target.closest(".evo-choice");
+  if (!btn) return;
+  const o = JSON.parse($("#evo-list").dataset.options)[Number(btn.dataset.i)];
+  const x = state.encounters.find((e) => e.id === evolvingId);
+  x.historique.push(x.pokemon);
+  x.pokemon = o.nom;
+  x.forme = o.forme;
+  save();
+  render();
+  $("#dlg-evo").close();
+});
+
+$("#evo-cancel").addEventListener("click", () => $("#dlg-evo").close());
+
 /* ---------- Événements ---------- */
 
 $("#btn-add").addEventListener("click", () => openForm());
@@ -315,6 +463,8 @@ $("#rows").addEventListener("click", (ev) => {
     x.statut = x.statut === "Vivant" ? "KO" : "Vivant";
     save();
     render();
+  } else if (ev.target.closest("[data-evolve]")) {
+    openEvolve(id);
   } else if (ev.target.closest("[data-edit]")) {
     openForm(id);
   }
@@ -330,7 +480,9 @@ document.querySelectorAll(".enc th[data-sort]").forEach((th) =>
   })
 );
 
-["#f-search", "#f-statut", "#f-obt", "#f-shiny"].forEach((s) => $(s).addEventListener("input", renderRows));
+["#f-search", "#f-statut", "#f-obt", "#f-shiny"].forEach((s) =>
+  $(s).addEventListener("input", () => { renderRows(); renderLegend(); })
+);
 
 $("#caps").addEventListener("change", (ev) => {
   const i = Number(ev.target.dataset.cap);
@@ -383,8 +535,15 @@ $("#file-import").addEventListener("change", async (ev) => {
 });
 
 $("#btn-csv").addEventListener("click", () => {
-  const rows = [["Lieu", "Pokémon", "Shiny", "Obtention", "Statut"]].concat(
-    state.encounters.map((x) => [x.lieu, x.pokemon, x.shiny ? "Oui" : "Non", x.obtention, x.statut])
+  const rows = [["Lieu", "Pokémon", "Shiny", "Obtention", "Statut", "Évolué de"]].concat(
+    state.encounters.map((x) => [
+      x.lieu,
+      nomComplet(x.pokemon, x.forme),
+      x.shiny ? "Oui" : "Non",
+      x.obtention,
+      x.statut,
+      x.historique.join(" > "),
+    ])
   );
   const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   download("nuzlocke-unbound.csv", "\ufeff" + csv, "text/csv;charset=utf-8");

@@ -61,6 +61,12 @@
       <!-- Colonne latérale -->
       <aside class="side">
         <section class="panel">
+          <h2>Légende obtention</h2>
+          <p class="muted small">Clique sur une couleur pour filtrer le tableau.</p>
+          <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section class="panel">
           <h2>Tirage</h2>
           <p class="muted small">Nombre aléatoire entre 1 et N.</p>
           <div class="draw">
@@ -110,6 +116,9 @@
           <input name="pokemon" list="dl-pokemon" required autocomplete="off" />
         </div>
       </label>
+      <label id="forme-wrap" hidden>Forme régionale
+        <select name="forme"></select>
+      </label>
       <div class="row2">
         <label>Obtention
           <select name="obtention"></select>
@@ -122,11 +131,22 @@
       <p class="warn" id="dlg-warn" hidden></p>
       <div class="dlg-actions">
         <button type="button" class="btn btn-ghost" id="btn-delete" hidden>Supprimer</button>
+        <button type="button" class="btn btn-ghost" id="btn-devolve" hidden></button>
         <span class="spacer"></span>
         <button type="button" class="btn" id="btn-cancel">Annuler</button>
         <button type="submit" class="btn btn-primary">Enregistrer</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Choix de l'évolution -->
+  <dialog id="dlg-evo">
+    <h3 id="evo-title">Faire évoluer</h3>
+    <div class="evo-list" id="evo-list"></div>
+    <div class="dlg-actions">
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="evo-cancel">Annuler</button>
+    </div>
   </dialog>
 
   <datalist id="dl-lieux"></datalist>
