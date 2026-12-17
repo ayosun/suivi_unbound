@@ -177,3 +177,7 @@ dialog::backdrop { background: rgba(0,0,0,.35); }
 .sexe { font-weight: 700; }
 .sexe-M { color: #2f6fd6; }
 .sexe-F { color: #d6457a; }
+.tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
+.tabs a { text-decoration: none; color: var(--muted); font-size: 14px; padding: 6px 14px; border-radius: 7px; }
+.tabs a.active { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.tabs a:hover:not(.active) { color: var(--ink); }

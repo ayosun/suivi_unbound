@@ -549,7 +549,10 @@ function download(name, content, type) {
 
 $("#btn-export").addEventListener("click", () => {
   const d = new Date().toISOString().slice(0, 10);
-  download(`nuzlocke-unbound-${d}.json`, JSON.stringify(state, null, 2), "application/json");
+  // On joint les données de la page Combat (niveaux, attaques, adversaires)
+  let combat = null;
+  try { combat = JSON.parse(localStorage.getItem("nuzlocke-unbound-combat-v1")); } catch {}
+  download(`nuzlocke-unbound-${d}.json`, JSON.stringify({ ...state, combat }, null, 2), "application/json");
 });
 
 $("#file-import").addEventListener("change", async (ev) => {
@@ -557,9 +560,11 @@ $("#file-import").addEventListener("change", async (ev) => {
   ev.target.value = "";
   if (!file) return;
   try {
-    const data = sanitize(JSON.parse(await file.text()));
+    const raw = JSON.parse(await file.text());
+    const data = sanitize(raw);
     if (!confirm(`Remplacer les données actuelles par ${data.encounters.length} rencontres ?`)) return;
     state = data;
+    if (raw.combat) localStorage.setItem("nuzlocke-unbound-combat-v1", JSON.stringify(raw.combat));
     $("#draw-n").value = state.drawN;
     save();
     render();
@@ -596,3 +601,4 @@ $("#btn-reset").addEventListener("click", () => {
 $("#alert-data").hidden = !!(window.EVOLUTIONS && window.FORMES && window.SEXE_DIFF);
 fillSelects();
 render();
+save(); // pour que la page Combat retrouve les données dès la 1re visite
