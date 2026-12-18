@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mon équipe · Nuzlocke Pokémon Unbound</title>
+  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="equipe.css?v=10" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>Mon équipe <span class="muted">· Pokémon Unbound</span></h1>
+        <p class="sub">Choisis ton équipe parmi tes Pokémon vivants et vois ses forces et faiblesses</p>
+      </div>
+      <nav class="tabs">
+        <a href="index.html">Suivi</a>
+        <a href="equipe.html" class="active">Mon équipe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="alert" id="alert-data" hidden>⚠ Il manque un fichier : vérifie que <code>data-types.js</code> et <code>pokedex-fr.js</code> sont bien sur GitHub.</p>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Mes Pokémon vivants</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <p class="muted small">Clique sur un Pokémon pour l'ajouter à l'équipe ou l'en retirer (6 maximum).</p>
+      <div class="picker" id="picker"></div>
+      <p class="empty" id="picker-empty" hidden></p>
+    </section>
+
+    <section class="panel" id="summary-panel" hidden>
+      <h2>Contre l'équipe sélectionnée</h2>
+      <p class="muted small">Pour chaque type d'attaque adverse : combien de tes Pokémon y sont faibles ou résistants. En rouge, les types qui mettent ton équipe en danger.</p>
+      <div id="summary"></div>
+
+      <h2 class="h2-gap">Couverture offensive</h2>
+      <p class="muted small">Les types que ton équipe touche en super efficace avec les attaques de son propre type.</p>
+      <div id="coverage"></div>
+    </section>
+
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <script src="pokedex-fr.js?v=10"></script>
+  <script src="data-types.js?v=10"></script>
+  <script src="equipe.js?v=10"></script>
+</body>
+</html>
