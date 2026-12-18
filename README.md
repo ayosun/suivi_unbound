@@ -21,12 +21,18 @@ Petit site statique pour suivre un Nuzlocke sur Pokémon Unbound : lieu, Pokémo
 - **Contre toute l'équipe adverse** : pour chaque type d'attaque, combien de Pokémon adverses y sont faibles ou résistants
 - Types de Pokémon Unbound (fichiers source du jeu)
 
+### Page Pokédex (`pokedex.html`)
+
+- Recherche par nom (en français) ou numéro, filtre par type
+- Fiche : types, talents (dont talent caché), stats de base, évolutions et comment évoluer, formes (régionales, Méga…), attaques apprises par niveau (type, catégorie, puissance, précision)
+- Données de Pokémon Unbound (fichiers source du jeu, comme le Pokédex Unbound de ydarissep)
+
 Les données sont enregistrées dans le navigateur (localStorage) : elles restent sur l'appareil et le navigateur utilisés. Pour changer d'appareil, exporte le JSON puis importe-le de l'autre côté.
 
 ## Mise en ligne sur GitHub Pages
 
 1. Crée un dépôt public sur GitHub (par exemple `nuzlocke-unbound`).
-2. Envoie tous les fichiers à la racine du dépôt : `index.html`, `equipe.html`, `styles.css`, `equipe.css`, `app.js`, `equipe.js`, `pokedex-fr.js`, `data-types.js`, `README.md`.
+2. Envoie tous les fichiers à la racine du dépôt : `index.html`, `equipe.html`, `styles.css`, `equipe.css`, `app.js`, `equipe.js`, `pokedex.html`, `pokedex.css`, `pokedex.js`, `pokedex-fr.js`, `pokedex-data.js`, `data-types.js`, `README.md`.
 3. Dans le dépôt : **Settings → Pages → Build and deployment**, choisis *Deploy from a branch*, branche `main`, dossier `/ (root)`, puis **Save**.
 4. Après une minute environ, le site est en ligne à l'adresse `https://<ton-pseudo>.github.io/nuzlocke-unbound/`.
 

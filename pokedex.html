@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pokédex · Nuzlocke Pokémon Unbound</title>
+  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="pokedex.css?v=12" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>Pokédex <span class="muted">· Pokémon Unbound</span></h1>
+        <p class="sub">Évolutions, formes et attaques apprises par niveau</p>
+      </div>
+      <nav class="tabs">
+        <a href="index.html">Suivi</a>
+        <a href="equipe.html">Équipes</a>
+        <a href="pokedex.html" class="active">Pokédex</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap dex">
+    <p class="alert" id="alert-data" hidden>⚠ Il manque un fichier : vérifie que <code>pokedex-data.js</code> est bien sur GitHub.</p>
+
+    <aside class="panel dex-list">
+      <input type="search" id="q" placeholder="Rechercher un Pokémon…" autocomplete="off" />
+      <select id="type-filter"><option value="">Tous les types</option></select>
+      <p class="muted small" id="list-count"></p>
+      <ul id="list"></ul>
+    </aside>
+
+    <section class="dex-detail" id="detail">
+      <div class="panel empty-detail">Cherche un Pokémon à gauche pour voir sa fiche.</div>
+    </section>
+  </main>
+
+  <script src="pokedex-data.js?v=12"></script>
+  <script src="pokedex.js?v=12"></script>
+</body>
+</html>
