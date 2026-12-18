@@ -77,13 +77,31 @@ table.moves { width: 100%; border-collapse: collapse; font-size: 14px; }
 .cls-2 { color: #c03028; }
 .cls-3 { color: #4f86e8; }
 
+/* Faiblesses et forces */
+.chart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.chart h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 500; }
+.line { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; align-items: start; padding: 5px 8px; border-radius: 6px; margin-bottom: 3px; font-size: 13px; }
+.line .lbl { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.line .list { display: flex; flex-wrap: wrap; gap: 4px; }
+.line.weak { background: var(--accent-soft); }
+.line.weak b { color: var(--accent); }
+.line.res { background: var(--ok-soft); }
+.line.res b { color: var(--ok); }
+.line.imm { background: var(--ko-soft); }
+.line.off { background: var(--bg); }
+.line.off-weak { padding-top: 0; color: var(--muted); }
+.zero { font-size: 11px; color: var(--muted); margin: 0 4px 0 2px; align-self: center; }
+.chart-note { margin: 10px 0 0; }
+
 @media (max-width: 900px) {
+  .chart { grid-template-columns: minmax(0, 1fr); }
   .dex { grid-template-columns: minmax(0, 1fr); }
   .dex-list { position: static; max-height: 360px; }
   .head { grid-template-columns: auto minmax(0, 1fr); }
   .bstats { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
+  .line { grid-template-columns: 1fr; gap: 4px; }
   .evo-branches.many { grid-template-columns: auto; }
   .evo-arrow { min-width: 90px; }
   .sprites img { width: 112px; height: 112px; margin: -10px; }

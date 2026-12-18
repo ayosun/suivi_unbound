@@ -13,6 +13,28 @@ const FORME_LABEL = {
   mega: "Méga", "mega-x": "Méga X", "mega-y": "Méga Y", primal: "Primo",
 };
 const CLASSES = { 1: "Statut", 2: "Physique", 3: "Spéciale" };
+const ALL_TYPES = Array.from({ length: 18 }, (_, i) => i + 1);
+
+// Multiplicateur d'une attaque de type « atk » sur des types « def »
+const effect = (atk, def) => def.reduce((m, d) => m * D.eff[atk - 1][d - 1], 1);
+
+function typeChart(types) {
+  const groups = { 4: [], 2: [], 0.5: [], 0.25: [], 0: [] };
+  for (const t of ALL_TYPES) {
+    const e = effect(t, types);
+    if (e in groups) groups[e].push(t);
+  }
+  return groups;
+}
+
+const DEF_ROWS = [
+  ["4", "Très faible", "×4", "weak"],
+  ["2", "Faible", "×2", "weak"],
+  ["0.5", "Résiste", "×½", "res"],
+  ["0.25", "Résiste bien", "×¼", "res"],
+  ["0", "Immunisé", "×0", "imm"],
+];
+
 const STATS = ["PV", "Attaque", "Défense", "Atq. Spé.", "Déf. Spé.", "Vitesse"];
 
 /* ---------- Utilitaires ---------- */
@@ -136,6 +158,32 @@ function renderDetail() {
             <span class="bar"><span style="width:${Math.min(100, (v / 180) * 100)}%;background:var(--ink)"></span></span></div>`).join("")}
         <div class="stat-row total"><span class="st-n">Total</span><b>${total}</b></div>
       </div>
+    </div>
+
+    <div class="panel">
+      <h3>Faiblesses et forces</h3>
+      <div class="chart">
+        <div>
+          <h4>Quand on l'attaque</h4>
+          ${(() => {
+            const g = typeChart(e.t);
+            return DEF_ROWS.filter(([k]) => g[k].length).map(([k, label, mult, cls]) => `
+              <div class="line ${cls}"><span class="lbl">${label} <b>${mult}</b></span><span class="list">${g[k].map(typeBadge).join("")}</span></div>`).join("");
+          })()}
+        </div>
+        <div>
+          <h4>Ses attaques de son type</h4>
+          ${e.t.map((t) => {
+            const strong = ALL_TYPES.filter((d) => D.eff[t - 1][d - 1] === 2);
+            const weak = ALL_TYPES.filter((d) => D.eff[t - 1][d - 1] === 0.5);
+            const none = ALL_TYPES.filter((d) => D.eff[t - 1][d - 1] === 0);
+            return `
+              <div class="line off"><span class="lbl">${typeBadge(t)} fort contre</span><span class="list">${strong.map(typeBadge).join("") || '<span class="muted">rien</span>'}</span></div>
+              ${weak.length || none.length ? `<div class="line off-weak"><span class="lbl">peu efficace sur</span><span class="list">${weak.map(typeBadge).join("")}${none.map((x) => typeBadge(x) + '<span class="zero">×0</span>').join("")}</span></div>` : ""}`;
+          }).join("")}
+        </div>
+      </div>
+      <p class="muted small chart-note">Types seulement : un talent peut changer les choses (ex. Lévitation rend immunisé au Sol).</p>
     </div>
 
     <div class="panel">
