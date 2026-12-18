@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Combat · Nuzlocke Pokémon Unbound</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
-  <link rel="stylesheet" href="combat.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="combat.css?v=8" />
 </head>
 <body>
   <header class="top">
@@ -23,6 +23,18 @@
 
   <main class="wrap">
     <p class="alert" id="alert-data" hidden>⚠ Il manque un fichier : vérifie que <code>data-combat.js</code>, <code>engine.js</code> et <code>pokedex-fr.js</code> sont bien sur GitHub.</p>
+
+    <!-- Champions d'arène -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Champions d'arène</h2>
+        <label class="mode-pick">Mode
+          <select id="gym-mode"></select>
+        </label>
+      </div>
+      <p class="muted small">Clique sur un champion : son équipe est chargée comme adversaire et les meilleures équipes sont calculées tout de suite. Équipes d'après <a href="https://unboundwiki.com/gyms/" target="_blank" rel="noopener">unboundwiki.com</a> ; tu peux les modifier ci-dessous.</p>
+      <div class="gyms" id="gym-list"></div>
+    </section>
 
     <!-- Étape 1 : adversaire -->
     <section class="panel step">
@@ -83,9 +95,10 @@
   <datalist id="dl-items"></datalist>
   <datalist id="dl-abil-all"></datalist>
 
-  <script src="pokedex-fr.js?v=7"></script>
-  <script src="data-combat.js?v=7"></script>
-  <script src="engine.js?v=7"></script>
-  <script src="combat.js?v=7"></script>
+  <script src="pokedex-fr.js?v=8"></script>
+  <script src="data-combat.js?v=8"></script>
+  <script src="gyms.js?v=8"></script>
+  <script src="engine.js?v=8"></script>
+  <script src="combat.js?v=8"></script>
 </body>
 </html>

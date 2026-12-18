@@ -16,6 +16,7 @@ Petit site statique pour suivre un Nuzlocke sur Pokémon Unbound : lieu, Pokémo
 ### Page Combat (`combat.html`)
 
 - Reprend automatiquement tes Pokémon **vivants** : tu ajoutes niveau, talent, objet et 4 attaques
+- **Champions d'arène** : les équipes des 8 champions (modes Vanilla, Difficile, Expert, Insane, d'après unboundwiki.com) sont intégrées ; un clic charge l'équipe et lance le calcul
 - Tu saisis un adversaire (jusqu'à 6 Pokémon, avec niveau, forme régionale ou Méga, talent, objet, attaques) ; tu peux en enregistrer plusieurs
 - **Calculer** donne les 3 meilleures équipes, qui commencer, et qui envoyer contre chaque Pokémon adverse
 - Stats de base, types, talents et attaques de Pokémon Unbound (fichiers source du jeu, même source que le Pokédex Unbound)
@@ -26,7 +27,7 @@ Les données sont enregistrées dans le navigateur (localStorage) : elles resten
 ## Mise en ligne sur GitHub Pages
 
 1. Crée un dépôt public sur GitHub (par exemple `nuzlocke-unbound`).
-2. Envoie tous les fichiers à la racine du dépôt : `index.html`, `combat.html`, `styles.css`, `combat.css`, `app.js`, `combat.js`, `engine.js`, `pokedex-fr.js`, `data-combat.js`, `README.md`.
+2. Envoie tous les fichiers à la racine du dépôt : `index.html`, `combat.html`, `styles.css`, `combat.css`, `app.js`, `combat.js`, `engine.js`, `gyms.js`, `pokedex-fr.js`, `data-combat.js`, `README.md`.
 3. Dans le dépôt : **Settings → Pages → Build and deployment**, choisis *Deploy from a branch*, branche `main`, dossier `/ (root)`, puis **Save**.
 4. Après une minute environ, le site est en ligne à l'adresse `https://<ton-pseudo>.github.io/nuzlocke-unbound/`.
 
@@ -38,5 +39,7 @@ Dans `app.js`, en haut du fichier :
 - `STATUTS` : les statuts possibles (par exemple ajouter `"Boîte"`)
 - `DEFAULT_CAPS` : les level caps
 - `DEFAULT_ENCOUNTERS` : les données de départ
+
+Les équipes des champions sont dans `gyms.js` (modifiable à la main).
 
 Les données Unbound viennent des dépôts [Dynamic-Pokemon-Expansion](https://github.com/Skeli789/Dynamic-Pokemon-Expansion/tree/Unbound) et [Complete-Fire-Red-Upgrade](https://github.com/Skeli789/Complete-Fire-Red-Upgrade). Les sprites viennent du dépôt [PokeAPI/sprites](https://github.com/PokeAPI/sprites) et les noms français de [PokeAPI](https://pokeapi.co).

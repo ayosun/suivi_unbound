@@ -52,6 +52,11 @@
     "behemoth-blade", "stone-axe", "ceaseless-edge", "population-bomb", "kowtow-cleave", "psyblade", "bitter-blade",
     "aqua-cutter", "tachyon-cutter", "mighty-cleave"]);
 
+  // Joyaux : +30 % sur la 1re attaque du type (puis le joyau est consommé)
+  const GEM_TYPES = ["normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel",
+    "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "dark", "fairy"];
+  const GEMS = Object.fromEntries(GEM_TYPES.map((t, i) => [t + "-gem", i + 1]));
+
   const SELF_KO = new Set(["explosion", "self-destruct", "misty-explosion", "memento", "final-gambit"]);
 
   const FLAG = { contact: 1, punch: 2, sound: 4, bite: 8, pulse: 16, ballistics: 32, charge: 64, recharge: 128 };
@@ -84,7 +89,13 @@
     if (base[0] === 1) s[0] = 1; // Munja
     const ability = opts.abilityId && C.abil[opts.abilityId] ? C.abil[opts.abilityId][0] : C.abil[abilities[0]]?.[0] || "";
     const item = opts.itemId && C.items[opts.itemId] ? C.items[opts.itemId][0] : "";
-    let moves = (opts.moveIds || []).map(moveObj).filter(Boolean);
+    // moveSpecs : [{ id, type }] — type sert pour Puissance Cachée (type choisi)
+    const specs = opts.moveSpecs || (opts.moveIds || []).map((id) => ({ id }));
+    let moves = specs.map((sp) => {
+      const m = moveObj(sp.id);
+      if (m && sp.type) m.type = sp.type;
+      return m;
+    }).filter(Boolean);
     let assumed = false;
     if (!moves.some((m) => m.cls !== 1)) {
       // Pas d'attaque offensive saisie : on suppose une attaque de 80 de puissance par type (STAB)
@@ -258,6 +269,9 @@
     const perHit = dmg * mod;
     let first = perHit * hits;
     const rest = first;
+
+    // Joyau : bonus sur le 1er coup seulement
+    if (GEMS[att.item] === type) first = perHit * 1.3 + perHit * (hits - 1);
 
     // Réductions au premier coup seulement
     if (dab === "multiscale" || def.ability === "shadow-shield") first = perHit * 0.5 + perHit * (hits - 1);

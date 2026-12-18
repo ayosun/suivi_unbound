@@ -79,3 +79,17 @@ table.grid { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
   .cards { grid-template-columns: 1fr; }
   .calc-opts { width: 100%; }
 }
+
+.mode-pick { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.gyms { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.gym {
+  font: inherit; color: var(--ink); background: var(--card); cursor: pointer; text-align: center;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 8px 10px;
+  display: grid; justify-items: center; gap: 1px;
+}
+.gym:hover { border-color: var(--ink); }
+.gym img { width: 64px; height: 64px; image-rendering: pixelated; margin: -6px 0 -4px; }
+.gym-num { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.gym strong { font-size: 15px; }
+.gym .muted { font-size: 12px; }
+.small a { color: var(--ink); }

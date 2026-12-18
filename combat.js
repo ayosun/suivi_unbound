@@ -117,6 +117,7 @@ function loadCombat() {
     teamSize: Number(c.teamSize) || 6,
     ivMine: c.ivMine ?? 20,
     ivFoe: c.ivFoe ?? 31,
+    gymMode: c.gymMode,
   };
 }
 
@@ -224,7 +225,7 @@ function renderFoe() {
 
 // Marque en rouge ce qui n'est pas reconnu et affiche les stats calculées
 function validateCard(card) {
-  card.querySelectorAll("[data-move]").forEach((i) => i.classList.toggle("bad", !!i.value.trim() && !findMove(i.value)));
+  card.querySelectorAll("[data-move]").forEach((i) => i.classList.toggle("bad", !!i.value.trim() && !parseMove(i.value)));
   const t = card.querySelector('[data-f="talent"]');
   t.classList.toggle("bad", !!t.value.trim() && !findAbil(t.value));
   const o = card.querySelector('[data-f="objet"]');
@@ -246,6 +247,19 @@ function currentFoeMon(id) {
 
 /* ---------- Construction des combattants ---------- */
 
+// Les types en français (pour « Puissance Cachée (Plante) »)
+const findType = makeIndex(Object.entries(C.types).map(([id, n]) => [id, n]));
+
+// Lit une attaque saisie ; accepte un type entre parenthèses : « Puissance Cachée (Feu) »
+function parseMove(text) {
+  const t = String(text || "").trim();
+  if (!t) return null;
+  const m = t.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  if (m && findMove(m[1]) && findType(m[2])) return { id: findMove(m[1]), type: findType(m[2]) };
+  const id = findMove(t);
+  return id ? { id } : null;
+}
+
 function buildFrom(data, pokeId, iv, label) {
   if (!pokeId) return null;
   return E.buildMon({
@@ -253,7 +267,7 @@ function buildFrom(data, pokeId, iv, label) {
     level: Number(data.niveau) || levelCap,
     abilityId: findAbil(data.talent),
     itemId: findItem(data.objet),
-    moveIds: (data.attaques || []).map(findMove).filter(Boolean),
+    moveSpecs: (data.attaques || []).map(parseMove).filter(Boolean),
     iv,
     label,
   });
@@ -378,6 +392,54 @@ function renderResults() {
   out.innerHTML = html;
 }
 
+/* ---------- Champions d'arène ---------- */
+
+const GYMS = window.GYMS || [];
+const GYM_MODES = ["Vanilla", "Difficile", "Expert", "Insane"];
+cs.gymMode = GYM_MODES.includes(cs.gymMode) ? cs.gymMode : "Difficile";
+
+function renderGyms() {
+  $("#gym-mode").innerHTML = GYM_MODES.map((m) => `<option ${m === cs.gymMode ? "selected" : ""}>${m}</option>`).join("");
+  $("#gym-list").innerHTML = GYMS.map((g) => {
+    const lead = g.modes[cs.gymMode]?.[0];
+    const sprite = lead ? spriteUrl(lead.pokemon, lead.forme) : "";
+    return `<button type="button" class="gym" data-gym="${g.num}">
+      <img src="${sprite}" alt="" onerror="spriteFallback(this)" />
+      <span class="gym-num">Arène ${g.num}</span>
+      <strong>${esc(g.champion)}</strong>
+      <span class="muted">Niv. ${g.cap} · ${(g.modes[cs.gymMode] || []).length} Pokémon</span>
+    </button>`;
+  }).join("");
+}
+
+function loadGym(num) {
+  const g = GYMS.find((x) => x.num === num);
+  const team = g && g.modes[cs.gymMode];
+  if (!team) return;
+  const key = `gym-${num}-${cs.gymMode}`;
+  let foe = cs.foes.find((f) => f.preset === key);
+  if (!foe) {
+    foe = {
+      id: uid(), preset: key,
+      nom: `Arène ${g.num} – ${g.champion} (${cs.gymMode})`,
+      mons: team.map((p) => ({ id: uid(), ...p, niveau: String(p.niveau), attaques: [...p.attaques, "", "", "", ""].slice(0, 4) })),
+    };
+    cs.foes.push(foe);
+  }
+  cs.currentFoe = foe.id;
+  save();
+  renderFoe();
+  // Calcul direct : un clic suffit
+  renderResults();
+  $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("#gym-mode").addEventListener("change", (ev) => { cs.gymMode = ev.target.value; save(); renderGyms(); });
+$("#gym-list").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-gym]");
+  if (b) loadGym(Number(b.dataset.gym));
+});
+
 /* ---------- Événements ---------- */
 
 function onCardInput(ev) {
@@ -491,6 +553,7 @@ $("#dl-pokemon").innerHTML = Object.keys(window.POKEDEX_FR || {}).map((n) => `<o
 $("#dl-moves").innerHTML = Object.values(C.moves).map((m) => m[1]).sort((a, b) => a.localeCompare(b, "fr")).map((n) => `<option value="${esc(n)}">`).join("");
 $("#dl-items").innerHTML = Object.values(C.items).map((it) => it[1]).sort((a, b) => a.localeCompare(b, "fr")).map((n) => `<option value="${esc(n)}">`).join("");
 
+renderGyms();
 renderFoe();
 renderMine();
 save();
