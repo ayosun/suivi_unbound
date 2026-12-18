@@ -549,10 +549,11 @@ function download(name, content, type) {
 
 $("#btn-export").addEventListener("click", () => {
   const d = new Date().toISOString().slice(0, 10);
-  // On joint l'équipe choisie sur la page Mon équipe
-  let equipe = null;
-  try { equipe = JSON.parse(localStorage.getItem("nuzlocke-unbound-equipe-v1")); } catch {}
-  download(`nuzlocke-unbound-${d}.json`, JSON.stringify({ ...state, equipe }, null, 2), "application/json");
+  // On joint la page Équipes (ton équipe choisie + les équipes adverses)
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const equipe = read("nuzlocke-unbound-equipe-v1");
+  const adversaires = read("nuzlocke-unbound-adversaires-v1");
+  download(`nuzlocke-unbound-${d}.json`, JSON.stringify({ ...state, equipe, adversaires }, null, 2), "application/json");
 });
 
 $("#file-import").addEventListener("change", async (ev) => {
@@ -565,6 +566,7 @@ $("#file-import").addEventListener("change", async (ev) => {
     if (!confirm(`Remplacer les données actuelles par ${data.encounters.length} rencontres ?`)) return;
     state = data;
     if (raw.equipe) localStorage.setItem("nuzlocke-unbound-equipe-v1", JSON.stringify(raw.equipe));
+    if (raw.adversaires) localStorage.setItem("nuzlocke-unbound-adversaires-v1", JSON.stringify(raw.adversaires));
     $("#draw-n").value = state.drawN;
     save();
     render();

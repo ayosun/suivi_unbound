@@ -1,4 +1,4 @@
-/* Page Mon équipe */
+/* Page Équipes */
 main.wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; padding-bottom: 40px; }
 .panel-head { flex-wrap: wrap; gap: 10px; }
 
@@ -17,14 +17,11 @@ main.wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; pad
 .line { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; align-items: start; padding: 5px 8px; border-radius: 6px; margin-bottom: 3px; font-size: 13px; }
 .line .lbl { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .line .list { display: flex; flex-wrap: wrap; gap: 4px; }
-/* Pour ton équipe : une faiblesse est un danger (rouge), une résistance un atout (vert) */
-.line.weak { background: var(--accent-soft); }
-.line.weak b { color: var(--accent); }
-.line.res { background: var(--ok-soft); }
-.line.res b { color: var(--ok); }
-.line.good { background: var(--ok-soft); }
-.line.good b { color: var(--ok); }
-.line.bad { background: var(--accent-soft); }
+/* Pour l'adversaire : sa faiblesse est une chance pour toi (vert), sa résistance un problème (rouge) */
+.line.weak { background: var(--ok-soft); }
+.line.weak b { color: var(--ok); }
+.line.res { background: var(--accent-soft); }
+.line.res b { color: var(--accent); }
 .line.imm { background: var(--ko-soft); }
 .line.off { background: var(--bg); }
 .line.off-weak { padding-top: 0; color: var(--muted); }
@@ -32,8 +29,9 @@ main.wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; pad
 
 .sum-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
 .sum { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13px; border: 1px solid var(--line); }
-.sum.danger { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
-.sum.safe { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.sum.good { background: var(--ok-soft); border-color: transparent; }
+.sum.good b { color: var(--ok); }
+.sum.bad { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
 
 @media (max-width: 560px) {
   .line { grid-template-columns: 1fr; gap: 4px; }
@@ -55,3 +53,10 @@ main.wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; pad
 .pick.on { border: 2px solid var(--ink); padding: 7px 7px 9px; background: var(--bg); }
 .pick.on::after { content: "✓"; position: absolute; top: 6px; right: 8px; font-size: 13px; font-weight: 700; }
 .pick:disabled { opacity: .4; cursor: not-allowed; }
+
+.foe-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+.foe-name { display: grid; gap: 6px; font-size: 13px; color: var(--muted); max-width: 360px; margin-bottom: 14px; }
+.foe-name input { color: var(--ink); }
+.add-line { display: flex; gap: 8px; max-width: 480px; }
+.add-line input { flex: 1; min-width: 0; }
+input.bad { border-color: var(--accent); background: var(--accent-soft); }

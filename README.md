@@ -13,12 +13,12 @@ Petit site statique pour suivre un Nuzlocke sur Pokémon Unbound : lieu, Pokémo
 - Tirage aléatoire de 1 à N
 - Export / import JSON (sauvegarde) et export CSV pour Excel
 
-### Page Mon équipe (`equipe.html`)
+### Page Équipes (`equipe.html`)
 
-- Reprend tes Pokémon **vivants** de la page Suivi (avec forme régionale et sexe) ; tu en choisis jusqu'à 6
-- **Contre l'équipe sélectionnée** : pour chaque type d'attaque, combien de tes Pokémon y sont faibles ou résistants
-- **Couverture offensive** : les types que ton équipe touche en super efficace avec les attaques de son type
-- Pour chaque membre : ses faiblesses (×4, ×2), résistances (×½, ×¼) et immunités
+- **Mon équipe** : tu choisis jusqu'à 6 de tes Pokémon vivants (repris de la page Suivi), avec leurs types
+- **Équipe adverse** : tu ajoutes les Pokémon d'un adversaire (forme régionale ou Méga si besoin) ; tu peux enregistrer plusieurs adversaires
+- Pour chaque Pokémon adverse : faiblesses (×4, ×2), résistances (×½, ×¼), immunités, et les types que ses attaques de son type touchent fort
+- **Contre toute l'équipe adverse** : pour chaque type d'attaque, combien de Pokémon adverses y sont faibles ou résistants
 - Types de Pokémon Unbound (fichiers source du jeu)
 
 Les données sont enregistrées dans le navigateur (localStorage) : elles restent sur l'appareil et le navigateur utilisés. Pour changer d'appareil, exporte le JSON puis importe-le de l'autre côté.
