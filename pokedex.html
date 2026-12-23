@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pokédex · Nuzlocke Pokémon Unbound</title>
   <link rel="stylesheet" href="styles.css?v=13" />
-  <link rel="stylesheet" href="pokedex.css?v=13" />
+  <link rel="stylesheet" href="pokedex.css?v=15" />
 </head>
 <body>
   <header class="top">
@@ -34,9 +34,17 @@
     <section class="dex-detail" id="detail">
       <div class="panel empty-detail">Cherche un Pokémon à gauche pour voir sa fiche.</div>
     </section>
+
+    <aside class="panel team">
+      <div class="team-head">
+        <h2>Mes vivants</h2>
+        <span class="muted small" id="team-count"></span>
+      </div>
+      <div class="team-list" id="team"></div>
+    </aside>
   </main>
 
   <script src="pokedex-data.js?v=13"></script>
-  <script src="pokedex.js?v=13"></script>
+  <script src="pokedex.js?v=15"></script>
 </body>
 </html>

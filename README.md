@@ -17,6 +17,7 @@ Petit site statique pour suivre un Nuzlocke sur Pokémon Unbound : lieu, Pokémo
 
 - Recherche par nom (en français) ou numéro, filtre par type
 - Fiche : types, talents (dont talent caché), stats de base, faiblesses / résistances / immunités et types que ses attaques touchent fort, évolutions et comment évoluer, formes (régionales, Méga…), attaques apprises par niveau (type, catégorie, puissance, précision)
+- Panneau « Mes vivants » : les Pokémon vivants du Suivi, avec types, stats de base, total, faiblesses et forces ; un clic ouvre la fiche
 - Données de Pokémon Unbound (fichiers source du jeu, comme le Pokédex Unbound de ydarissep)
 
 Les données sont enregistrées dans le navigateur (localStorage) : elles restent sur l'appareil et le navigateur utilisés. Pour changer d'appareil, exporte le JSON puis importe-le de l'autre côté.

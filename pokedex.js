@@ -231,7 +231,85 @@ function renderDetail() {
   $("#shiny").addEventListener("change", (ev) => { $("#main-sprite").src = sprite(e, ev.target.checked); });
 }
 
+/* ---------- Mes Pokémon vivants (lus dans la page Suivi, jamais modifiés ici) ---------- */
+
+const STORAGE_KEY = "nuzlocke-unbound-v1"; // la même clé que dans app.js
+const STATS_COURT = ["PV", "Atq", "Déf", "ASp", "DSp", "Vit"];
+const SEXE = { M: "♂", F: "♀" };
+const NUM = Object.fromEntries(Object.entries(D.names).map(([id, n]) => [norm(n), Number(id)])); // nom -> numéro
+
+// Vrai si une seule lettre change entre a et b (ex. "Granipiot" et "Grainipiot"), comme dans le Suivi
+function uneFaute(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const [ra, rb] = [a.slice(i), b.slice(i)];
+  return ra.slice(1) === rb.slice(1) || ra.slice(1) === rb || ra === rb.slice(1);
+}
+
+// Rencontre du Suivi -> clé de la fiche Unbound (null si le Pokémon n'est pas dans les données)
+function cleDe(x) {
+  const n = norm(x.pokemon);
+  const proche = NUM[n] || n.length < 4 ? n : Object.keys(NUM).find((k) => uneFaute(n, k));
+  const keys = KEYS.filter((k) => E[k].sp === NUM[proche]);
+  const forme = x.forme || (x.sexe === "F" ? "female" : "");
+  return keys.find((k) => forme && E[k].f === forme) || keys.find((k) => !E[k].f) || keys[0] || null;
+}
+
+function lireVivants() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return (Array.isArray(s?.encounters) ? s.encounters : []).filter((x) => x && x.statut === "Vivant");
+  } catch {
+    return [];
+  }
+}
+
+const miniType = (t, x4) => `<span class="type" style="background:${TYPE_COLORS[t]}">${esc(D.types[t])}${x4 ? " ×4" : ""}</span>`;
+
+function renderTeam() {
+  const vivants = lireVivants();
+  $("#team-count").textContent = vivants.length || "";
+  if (!vivants.length) {
+    $("#team").innerHTML = '<p class="muted small">Aucun Pokémon vivant. Ajoute tes rencontres dans le <a href="index.html">Suivi</a>.</p>';
+    return;
+  }
+  $("#team").innerHTML = vivants.map((x) => {
+    const k = cleDe(x);
+    if (!k) return `<div class="mate"><b>${esc(x.pokemon)}</b><span class="muted small">Pas de fiche dans Unbound</span></div>`;
+    const e = E[k];
+    const g = typeChart(e.t);
+    const forts = ALL_TYPES.filter((d) => e.t.some((t) => D.eff[t - 1][d - 1] === 2));
+    const sexe = SEXE[x.sexe] && e.f !== "female" ? ` <span class="sexe sexe-${x.sexe}">${SEXE[x.sexe]}</span>` : "";
+    return `
+      <a class="mate" href="#${k}" data-key="${k}">
+        <span class="mate-top">
+          <img src="${sprite(e, x.shiny)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+          <span class="mate-id">
+            <b>${esc(displayName(k))}${sexe}${x.shiny ? " ✨" : ""}</b>
+            <span class="types">${e.t.map((t) => miniType(t)).join("")}</span>
+          </span>
+          <span class="mate-total"><b>${e.s.reduce((a, b) => a + b, 0)}</b>Total</span>
+        </span>
+        <span class="mate-stats">${e.s.map((v, i) => `<span>${STATS_COURT[i]}<b>${v}</b></span>`).join("")}</span>
+        <span class="mate-line"><span class="lbl">Faible à</span><span class="types">${g[4].map((t) => miniType(t, true)).join("")}${g[2].map((t) => miniType(t)).join("") || (g[4].length ? "" : "rien")}</span></span>
+        <span class="mate-line"><span class="lbl">Fort contre</span><span class="types">${forts.map((t) => miniType(t)).join("") || "rien"}</span></span>
+      </a>`;
+  }).join("");
+  markTeam();
+}
+
+// Entoure le Pokémon dont la fiche est ouverte
+function markTeam() {
+  const current = decodeURIComponent(location.hash.slice(1));
+  document.querySelectorAll("#team [data-key]").forEach((a) => a.classList.toggle("current", a.dataset.key === current));
+}
+
 /* ---------- Événements ---------- */
+
+// Le Suivi a changé dans un autre onglet, ou on revient sur la page avec « Précédent »
+window.addEventListener("storage", renderTeam);
+window.addEventListener("pageshow", (ev) => { if (ev.persisted) renderTeam(); });
 
 $("#q").addEventListener("input", renderList);
 $("#q").addEventListener("keydown", (ev) => {
@@ -245,6 +323,7 @@ $("#type-filter").addEventListener("change", renderList);
 window.addEventListener("hashchange", () => {
   renderDetail();
   renderList();
+  markTeam();
   if (window.innerWidth < 900) $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
   else window.scrollTo({ top: 0, behavior: "smooth" });
 });
@@ -256,3 +335,4 @@ $("#type-filter").insertAdjacentHTML("beforeend",
   Object.entries(D.types).filter(([id]) => id <= 18).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join(""));
 renderList();
 renderDetail();
+renderTeam();
