@@ -12,6 +12,7 @@ const OBTENTIONS = {
   6: "Starter",
   7: "Légendaire",
   8: "Boss",
+  9: "Capturé pour mission",
 };
 
 // Couleurs reprises de la mise en forme conditionnelle de l'Excel : [fond, texte]
@@ -24,6 +25,7 @@ const OBT_COULEURS = {
   6: ["#00B0F0", "#1d1d1b"],
   7: ["#000000", "#ffffff"],
   8: ["#808080", "#ffffff"],
+  9: ["#D63384", "#ffffff"],
 };
 
 const obtBadge = (k) => {
